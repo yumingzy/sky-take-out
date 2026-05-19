@@ -20,6 +20,15 @@ public interface EmployeeService {
      *
      */
     void save(EmployeeDTO employeeDTO);
-
+    /**
+     * 员工管理分页查询
+     * @param employeePageQueryDTO
+     */
     PageResult pageQuery(EmployeePageQueryDTO employeePageQueryDTO);
+    /**
+     * 启用禁用员工账号
+     * @param status
+     * @param id
+     */
+    void StartOrStop(Integer status, Long id);
 }
