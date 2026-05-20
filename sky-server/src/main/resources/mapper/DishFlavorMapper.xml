@@ -15,4 +15,10 @@
             #{id}
         </foreach>
     </delete>
+    <select id="getByDishId" resultType="com.sky.entity.DishFlavor">
+        select * from dish_flavor where dish_id =#{id}
+    </select>
+    <delete id="deleteByDishId">
+        delete from dish_flavor where dish_id=#{id}
+    </delete>
 </mapper>

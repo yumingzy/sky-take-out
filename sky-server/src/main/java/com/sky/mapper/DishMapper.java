@@ -30,6 +30,11 @@ public interface DishMapper {
 
     void deleteByIds(List<Long> ids);
 
+    Dish getById(Long id);
+    @AutoFill(OperationType.UPDATE)
+    void update(Dish dish);
+
+
     /**
      * 新增菜品和对应的口味
      *
