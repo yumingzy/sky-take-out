@@ -1,6 +1,14 @@
 package com.sky.mapper;
 
+import com.github.pagehelper.Page;
+import com.sky.annotation.AutoFill;
+import com.sky.dto.SetmealDTO;
+import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
+import com.sky.enumeration.OperationType;
+import com.sky.vo.DishVO;
+import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -18,4 +26,16 @@ public interface SetmealMapper {
     Integer countByCategoryId(Long id);
 
     List<Long> getSetmealIdsByDishIds(List<Long> ids);
+    @AutoFill(OperationType.INSERT)
+    void insert(Setmeal setmeal);
+
+    Page<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    List<Setmeal> getByIds(List<Long> ids);
+
+    void deleteByIds(List<Long> ids);
+    @AutoFill(OperationType.UPDATE)
+    void update(Setmeal setmeal);
+
+    SetmealVO getById(Long id);
 }
