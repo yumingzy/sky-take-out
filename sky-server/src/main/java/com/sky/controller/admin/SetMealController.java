@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +34,7 @@ public class SetMealController {
      */
     @PostMapping
     @ApiOperation("新增套餐")
+    @CacheEvict(cacheNames = "setmealCache",key = "#setmealDTO.categoryId")
     public Result insert(@RequestBody SetmealDTO setmealDTO){
         log.info("新增套餐{}",setmealDTO);
         setmealService.insert(setmealDTO);
@@ -51,6 +53,7 @@ public class SetMealController {
     }
     @PostMapping("/status/{status}")
     @ApiOperation("启售或停售套餐")
+    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result StartOrStop(@PathVariable (value = "status") Integer status,@RequestParam Long id){
         log.info("启售或停售套餐:{},{}",id,status);
         setmealService.StartOrStop(status,id);
@@ -62,6 +65,7 @@ public class SetMealController {
      */
     @DeleteMapping
     @ApiOperation("套餐删除")
+    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result delteSetmeal(@RequestParam List<Long> ids){
         setmealService.deleteByIds(ids);
         log.info("套餐删除:{}",ids);
@@ -87,6 +91,7 @@ public class SetMealController {
      */
     @PutMapping
     @ApiOperation("修改套餐")
+    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result<SetmealVO> update(@RequestBody SetmealDTO setmealDTO){
         log.info("修改套餐");
         SetmealVO setmealVO=setmealService.update(setmealDTO);
