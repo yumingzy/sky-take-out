@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,6 +40,7 @@ public class DishController {
      */
     @PostMapping
     @ApiOperation("新增菜品")
+    @CacheEvict(cacheNames = "dishCache",key = "#dishDTO.categoryId")
     public Result save(@RequestBody DishDTO dishDTO){
         log.info("新增菜品");
         dishService.saveWithFlavor(dishDTO);
@@ -65,6 +67,7 @@ public class DishController {
      */
     @DeleteMapping
     @ApiOperation("批量删除菜品")
+    @CacheEvict(cacheNames = "dishCache",allEntries = true)
     public Result delete(@RequestParam List<Long> ids){
         log.info("批量删除菜品{}",ids);
         dishService.delete(ids);
@@ -91,6 +94,7 @@ public class DishController {
      */
     @PutMapping
     @ApiOperation("修改菜品")
+    @CacheEvict(cacheNames = "dishCache",allEntries = true)
     public Result update(@RequestBody DishDTO dishDTO){
         log.info("修改菜品：{}", dishDTO);
         dishService.update(dishDTO);
@@ -109,4 +113,19 @@ public class DishController {
         List<Dish> dishes= dishService.getByCategoryId(categoryId);
         return Result.success(dishes);
     }
+    /**
+     * 启售或停售菜品
+     * @param id
+     * @param status
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    @ApiOperation("启售或停售菜品")
+    @CacheEvict(cacheNames = "dishCache",allEntries = true)
+    public Result StartOrStop(@PathVariable (value = "status") Integer status,@RequestParam Long id){
+        log.info("启售或停售菜品{}",id);
+        dishService.StartOrStop(status,id);
+        return Result.success();
+    }
+
 }

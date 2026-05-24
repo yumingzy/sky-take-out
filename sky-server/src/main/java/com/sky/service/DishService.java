@@ -45,4 +45,11 @@ public interface DishService {
      * @return
      */
     List<DishVO> listWithFlavor(Dish dish);
+    /**
+     * 启售或停售菜品
+     * @param id
+     * @param status
+     *
+     */
+    void StartOrStop(Integer status, Long id);
 }
