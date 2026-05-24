@@ -21,7 +21,7 @@ public class ShoppingCartController {
     @Autowired
     private ShoppingCartService shoppingCartService;
     /**
-     * 添加购物车
+     * 添加购物车商品
      * @param shoppingCartDTO
      * @return
      */
@@ -44,5 +44,28 @@ public class ShoppingCartController {
         log.info("查看当前用户:{}的购物车",userId);
         List<ShoppingCart> shoppingCartList=shoppingCartService.list(userId);
         return Result.success(shoppingCartList);
+    }
+
+    /**
+     * 清空购物车
+     * @return
+     */
+    @DeleteMapping("/clean")
+    @ApiOperation("清空购物车")
+    public Result clean(){
+        Long currentId = BaseContext.getCurrentId();
+        shoppingCartService.delete(currentId);
+        return Result.success();
+    }
+
+    /**
+     * 删除指定购物车商品
+     * @return
+     */
+    @PostMapping("/sub")
+    @ApiOperation("删除指定购物车商品")
+    public Result subtract(@RequestBody ShoppingCartDTO shoppingCartDTO){
+        shoppingCartService.subtract(shoppingCartDTO);
+        return Result.success();
     }
 }

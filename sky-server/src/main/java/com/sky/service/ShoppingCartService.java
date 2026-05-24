@@ -16,4 +16,14 @@ public interface ShoppingCartService {
      * @return
      */
     List<ShoppingCart> list(Long userId);
+    /**
+     * 清空购物车
+     *
+     */
+    void delete(Long currentId);
+    /**
+     * 删除指定购物车商品
+     *
+     */
+    void subtract(ShoppingCartDTO shoppingCartDTO);
 }
