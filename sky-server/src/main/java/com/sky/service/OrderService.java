@@ -1,7 +1,12 @@
 package com.sky.service;
 
 import com.sky.dto.*;
+import com.sky.entity.OrderDetail;
+import com.sky.entity.Orders;
+import com.sky.result.PageResult;
 import com.sky.vo.*;
+
+import java.util.List;
 
 public interface OrderService {
 
@@ -24,5 +29,22 @@ public interface OrderService {
      * @param outTradeNo
      */
     void paySuccess(String outTradeNo);
+    /**
+     * 历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    PageResult historyOrdersQuery(OrdersPageQueryDTO ordersPageQueryDTO);
 
+    OrderVO getHistoryOrdersDetail(Long id);
+
+    void cancelOrders(Long id);
+
+    void ordersOneMore(Long id);
+    /**
+     * 订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }

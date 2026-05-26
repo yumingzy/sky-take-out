@@ -15,7 +15,7 @@
             and d.name=#{name}
         </if>
         <if test="status!=null">
-            adn d.status=#{status}
+            and d.status=#{status}
         </if>
     </select>
     <select id="findByIds" resultType="Dish">

@@ -7,4 +7,6 @@ import java.util.List;
 @Mapper
 public interface OrderDetailsMapper {
     void insertBatch(List<OrderDetail> orderDetailList);
+
+    List<OrderDetail> getByOrderId(Long id);
 }

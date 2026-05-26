@@ -1,7 +1,10 @@
 package com.sky.controller.user;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.entity.OrderDetail;
+import com.sky.entity.Orders;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
@@ -13,6 +16,8 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 订单
@@ -56,4 +61,55 @@ public class OrderController {
         return Result.success(orderPaymentVO);
     }
 
+    /**
+     * 历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @GetMapping("/historyOrders")
+    @ApiOperation("历史订单查询")
+    public Result<PageResult> historyOrdersQuery(OrdersPageQueryDTO ordersPageQueryDTO){
+        log.info("历史订单查询{}",ordersPageQueryDTO);
+        PageResult pageResult=orderService.historyOrdersQuery(ordersPageQueryDTO);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 查看订单详细
+     * @param id
+     * @return
+     */
+    @GetMapping("/orderDetail/{id}")
+    @ApiOperation("查看订单详细")
+    public Result<OrderVO> historyOrdersDetail(@PathVariable Long id){
+        log.info("查看订单详细{}",id);
+        OrderVO orderDetail=orderService.getHistoryOrdersDetail(id);
+        return Result.success(orderDetail);
+    }
+
+    /**
+     * 取消订单
+     * @param id
+     * @return
+     */
+    @PutMapping("/cancel/{id}")
+    @ApiOperation("取消订单")
+    public Result cancelOrders(@PathVariable Long id){
+        log.info("取消订单{}",id);
+        orderService.cancelOrders(id);
+        return Result.success();
+    }
+
+    /**
+     * 再来一单
+     * @param id
+     * @return
+     */
+    @PostMapping("/repetition/{id}")
+    @ApiOperation("再来一单")
+    public Result ordersOneMore(@PathVariable Long id){
+        log.info("再来一单{}",id);
+        orderService.ordersOneMore(id);
+        return Result.success();
+    }
 }

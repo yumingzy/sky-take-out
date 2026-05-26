@@ -11,4 +11,10 @@
             #{orderDetail.number},#{orderDetail.amount})
         </foreach>
     </insert>
+    <select id="getByOrderId" resultType="com.sky.entity.OrderDetail">
+        select * from order_detail
+        <where>
+            <if test="id!=null"> and order_id=#{id}</if>
+        </where>
+    </select>
 </mapper>

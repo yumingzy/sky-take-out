@@ -51,6 +51,8 @@ public class OrderServiceImpl implements OrderService {
     private AddressBookMapper addressBookMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private OrdersMapper ordersMapper;
 
     /**
      * 用户下单
@@ -168,5 +170,116 @@ public class OrderServiceImpl implements OrderService {
 
         orderMapper.update(orders);
     }
+    /**
+     * 历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult historyOrdersQuery(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        ordersPageQueryDTO.setUserId(BaseContext.getCurrentId());
+        Page<Orders> page=orderMapper.pageQuery(ordersPageQueryDTO);
+        List<OrderVO> orderVOList=new ArrayList<>();
+        if(page!=null&&page.size()!=0){
+            for (Orders order : page) {
+                List<OrderDetail> orderDetailList=orderDetailMapper.getByOrderId(order.getId());
+                OrderVO orderVO=new OrderVO();
+                BeanUtils.copyProperties(order,orderVO);
+                orderVO.setOrderDetailList(orderDetailList);
+                orderVOList.add(orderVO);
+            }
 
+        }
+        return new PageResult(page.getTotal(),orderVOList);
+    }
+
+    @Override
+    public OrderVO getHistoryOrdersDetail(Long id) {
+        Orders orders=new Orders();
+        orders.setUserId(BaseContext.getCurrentId());
+        orders.setId(id);
+
+        orders=orderMapper.getById(orders);
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orders.getId());
+        OrderVO orderVO=new OrderVO();
+        BeanUtils.copyProperties(orders,orderVO);
+        orderVO.setOrderDetailList(orderDetails);
+        return orderVO;
+    }
+
+    @Override
+    public void cancelOrders(Long id) {
+        Orders orders=new Orders();
+        orders.setUserId(BaseContext.getCurrentId());
+        orders.setId(id);
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelTime(LocalDateTime.now());
+        orderMapper.update(orders);
+    }
+
+    @Transactional
+    public void ordersOneMore(Long id) {
+        Orders orders=new Orders();
+        orders.setId(id);
+        orders.setUserId(BaseContext.getCurrentId());
+        orders= orderMapper.getById(orders);
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orders.getId());
+        List<ShoppingCart> shoppingCartList = orderDetails.stream().map(x -> {
+            ShoppingCart shoppingCart = new ShoppingCart();
+            BeanUtils.copyProperties(x, shoppingCart, "id");
+            shoppingCart.setUserId(BaseContext.getCurrentId());
+            shoppingCart.setCreateTime(LocalDateTime.now());
+            return shoppingCart;
+        }).collect(Collectors.toList());
+        shoppingCartMapper.insertBatch(shoppingCartList);
+
+    }
+    /**
+     * 订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        Page<Orders> page = orderMapper.pageQuery(ordersPageQueryDTO);
+        List<OrderVO> orderVOList = getOrderVOList(page);
+        return new PageResult(page.getTotal(),orderVOList);
+    }
+
+    /**
+     * 将订单中的所有商品按,名字加数目的格式,转换成字符串,
+     * 最后将所有商品的字符串列表变成一个字符串
+     * @param orders
+     * @return
+     */
+    private String getOrderDishes(Orders orders){
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orders.getId());
+        List<String> stringList = orderDetails.stream().map(x -> {
+            String orderDishes = x.getName() + "*" + x.getNumber() + ";";
+            return orderDishes;
+        }).collect(Collectors.toList());
+        return String.join("",stringList);
+    }
+
+    /**
+     * 将分页查询到的所有订单,转换成前端需要的VO
+     * @param page
+     * @return
+     */
+    private List<OrderVO> getOrderVOList(Page<Orders> page){
+        List<Orders> ordersList = page.getResult();
+        List<OrderVO> orderVOList=new ArrayList<>();
+        if(!CollectionUtils.isEmpty(ordersList)){
+            for (Orders orders : ordersList) {
+                OrderVO orderVO=new OrderVO();
+                BeanUtils.copyProperties(orders,orderVO);
+                String orderDishes=getOrderDishes(orders);
+                orderVO.setOrderDishes(orderDishes);
+                orderVOList.add(orderVO);
+            }
+        }
+        return orderVOList;
+    }
 }
