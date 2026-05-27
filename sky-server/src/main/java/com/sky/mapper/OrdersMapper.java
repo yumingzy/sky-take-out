@@ -6,6 +6,7 @@ import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -43,4 +44,6 @@ public interface OrdersMapper {
      */
     @Select("select * from orders;")
     List<Orders> getAll();
+
+    List<Orders> getByStatusAndOrdertimeGT(Integer pendingPayment, LocalDateTime time);
 }

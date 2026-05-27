@@ -61,5 +61,8 @@
             <if test="id!=null">and id=#{id}</if>
         </where>
     </select>
+    <select id="getByStatusAndOrdertimeGT" resultType="com.sky.entity.Orders">
+        select * from orders where status=#{pendingPayment} and order_time &lt;#{time}
+    </select>
 
 </mapper>
