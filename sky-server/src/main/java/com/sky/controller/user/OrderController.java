@@ -8,6 +8,7 @@ import com.sky.entity.Orders;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
+import com.sky.service.OrdersService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
@@ -30,7 +31,8 @@ public class OrderController {
 
     @Autowired
     private OrderService orderService;
-
+    @Autowired
+    private OrdersService ordersService;
     /**
      * 用户下单
      *
@@ -70,7 +72,7 @@ public class OrderController {
     @ApiOperation("历史订单查询")
     public Result<PageResult> historyOrdersQuery(OrdersPageQueryDTO ordersPageQueryDTO){
         log.info("历史订单查询{}",ordersPageQueryDTO);
-        PageResult pageResult=orderService.historyOrdersQuery(ordersPageQueryDTO);
+        PageResult pageResult=ordersService.historyOrdersQuery(ordersPageQueryDTO);
         return Result.success(pageResult);
     }
 
@@ -83,7 +85,7 @@ public class OrderController {
     @ApiOperation("查看订单详细")
     public Result<OrderVO> historyOrdersDetail(@PathVariable Long id){
         log.info("查看订单详细{}",id);
-        OrderVO orderDetail=orderService.getHistoryOrdersDetail(id);
+        OrderVO orderDetail=ordersService.getHistoryOrdersDetail(id);
         return Result.success(orderDetail);
     }
 
@@ -96,7 +98,7 @@ public class OrderController {
     @ApiOperation("取消订单")
     public Result cancelOrders(@PathVariable Long id){
         log.info("取消订单{}",id);
-        orderService.cancelOrders(id);
+        ordersService.cancelOrders(id);
         return Result.success();
     }
 
@@ -109,7 +111,7 @@ public class OrderController {
     @ApiOperation("再来一单")
     public Result ordersOneMore(@PathVariable Long id){
         log.info("再来一单{}",id);
-        orderService.ordersOneMore(id);
+        ordersService.ordersOneMore(id);
         return Result.success();
     }
 }

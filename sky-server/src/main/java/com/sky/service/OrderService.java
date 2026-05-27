@@ -29,22 +29,4 @@ public interface OrderService {
      * @param outTradeNo
      */
     void paySuccess(String outTradeNo);
-    /**
-     * 历史订单查询
-     * @param ordersPageQueryDTO
-     * @return
-     */
-    PageResult historyOrdersQuery(OrdersPageQueryDTO ordersPageQueryDTO);
-
-    OrderVO getHistoryOrdersDetail(Long id);
-
-    void cancelOrders(Long id);
-
-    void ordersOneMore(Long id);
-    /**
-     * 订单查询
-     * @param ordersPageQueryDTO
-     * @return
-     */
-    PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }
