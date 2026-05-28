@@ -52,4 +52,11 @@ public interface OrdersMapper {
      * @param map
      */
     Double sumByMap(Map map);
+    /**
+     * 订单统计接口
+     * @param beginTimeOnOneDay
+     * @param endTimeOnOneDay
+     * @return
+     */
+    Integer getOrdersCount(LocalDateTime beginTimeOnOneDay, LocalDateTime endTimeOnOneDay, Integer status);
 }

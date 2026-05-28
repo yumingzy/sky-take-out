@@ -72,5 +72,13 @@
             <if test="end!=null">and order_time&lt;=#{end}</if>
         </where>
     </select>
+    <select id="getOrdersCount" resultType="java.lang.Integer">
+        select count(id) from orders
+        <where>
+            <if test="beginTimeOnOneDay!=null"> and order_time&gt;=#{beginTimeOnOneDay}</if>
+            <if test="endTimeOnOneDay!=null">and order_time&lt;=#{endTimeOnOneDay}</if>
+            <if test="status!=null">and status=#{status}</if>
+        </where>
+    </select>
 
 </mapper>

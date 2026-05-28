@@ -4,6 +4,8 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrdersMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import lombok.extern.slf4j.Slf4j;
@@ -93,6 +95,45 @@ public class ReportServiceImpl implements ReportService {
                 .dateList(StringUtils.join(dateList,","))
                 .newUserList(StringUtils.join(currentDayNewUsersList,","))
                 .totalUserList(StringUtils.join(beforeAndCurrentDayAllUsersList,","))
+                .build();
+    }
+    /**
+     * 订单统计接口
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO getOrdersStatistics(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList=new ArrayList<>();
+        dateList.add(begin);
+        while(!begin.equals(end)){
+            begin=begin.plusDays(1);
+            dateList.add(begin);
+        }
+        List<Integer> todayOrdersList=new ArrayList<>();
+        List<Integer> todayValidOrdersList=new ArrayList<>();
+        for (LocalDate localDate : dateList) {
+            LocalDateTime beginTimeOnOneDay=LocalDateTime.of(localDate,LocalTime.MIN);
+            LocalDateTime endTimeOnOneDay=LocalDateTime.of(localDate,LocalTime.MAX);
+            Integer todayOrders=ordersMapper.getOrdersCount(beginTimeOnOneDay,endTimeOnOneDay,null);
+            Integer todayValidOrders=ordersMapper.getOrdersCount(beginTimeOnOneDay,endTimeOnOneDay,Orders.COMPLETED);
+            todayOrdersList.add(todayOrders);
+            todayValidOrdersList.add(todayValidOrders);
+        }
+        Integer totalOrders=todayOrdersList.stream().reduce(Integer::sum).get();
+        Integer totalValidOrders = todayValidOrdersList.stream().reduce(Integer::sum).get();
+        Double orderCompletionRate=0.0;
+        if(totalOrders!=0){
+            orderCompletionRate=totalValidOrders.doubleValue()/totalOrders;
+        }
+        return OrderReportVO.builder()
+                .dateList(StringUtils.join(dateList,","))
+                .orderCountList(StringUtils.join(todayOrdersList,","))
+                .validOrderCountList(StringUtils.join(todayValidOrdersList,","))
+                .totalOrderCount(totalOrders)
+                .validOrderCount(totalValidOrders)
+                .orderCompletionRate(orderCompletionRate)
                 .build();
     }
 }
