@@ -80,5 +80,16 @@
             <if test="status!=null">and status=#{status}</if>
         </where>
     </select>
+    <select id="getSalesTop10" resultType="com.sky.dto.GoodsSalesDTO">
+        select od.name as name,sum(od.number) as number from orders o inner join order_detail od
+            on o.id = od.order_id and o.status=5
+        <where>
+            <if test="beginTimeOnOneDay!=null"> and o.order_time&gt;=#{beginTimeOnOneDay}</if>
+            <if test="endTimeOnOneDay!=null">and o.order_time&lt;=#{endTimeOnOneDay}</if>
+        </where>
+        group by name
+        order by number desc
+        limit 0,10
+    </select>
 
 </mapper>
