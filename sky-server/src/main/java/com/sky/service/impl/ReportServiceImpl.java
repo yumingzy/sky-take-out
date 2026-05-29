@@ -5,12 +5,21 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrdersMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.service.WorkspaceService;
 import com.sky.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -28,6 +37,9 @@ public class ReportServiceImpl implements ReportService {
     private OrdersMapper ordersMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private WorkspaceService workspaceService;
+
     /**
      * 根据时间区间统计营业额
      * @param begin
@@ -115,8 +127,12 @@ public class ReportServiceImpl implements ReportService {
         for (LocalDate localDate : dateList) {
             LocalDateTime beginTimeOnOneDay=LocalDateTime.of(localDate,LocalTime.MIN);
             LocalDateTime endTimeOnOneDay=LocalDateTime.of(localDate,LocalTime.MAX);
-            Integer todayOrders=ordersMapper.getOrdersCount(beginTimeOnOneDay,endTimeOnOneDay,null);
-            Integer todayValidOrders=ordersMapper.getOrdersCount(beginTimeOnOneDay,endTimeOnOneDay,Orders.COMPLETED);
+            Map map=new HashMap<>();
+            map.put("begin",beginTimeOnOneDay);
+            map.put("end",endTimeOnOneDay);
+            Integer todayOrders=ordersMapper.getOrdersCount(map);
+            map.put("status",Orders.COMPLETED);
+            Integer todayValidOrders=ordersMapper.getOrdersCount(map);
             todayOrdersList.add(todayOrders);
             todayValidOrdersList.add(todayValidOrders);
         }
@@ -155,5 +171,57 @@ public class ReportServiceImpl implements ReportService {
                 .nameList(nameList)
                 .numberList(numberList)
                 .build();
+    }
+    /**
+     * 导出近30天的运营数据报表"
+     * @param response
+     */
+    @Override
+    public void exportBusinessData(HttpServletResponse response) {
+        LocalDate now = LocalDate.now();
+        LocalDate begin = now.minusDays(30);
+        LocalDate end = now.minusDays(1);
+        LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
+        BusinessDataVO businessData = workspaceService.getBusinessData(beginTime, endTime);
+
+
+        try {
+            FileInputStream in = new FileInputStream(new File("D:\\heima\\运营数据报表模板.xlsx"));
+            XSSFWorkbook excel= new XSSFWorkbook(in);
+            XSSFSheet sheet = excel.getSheetAt(0);
+            XSSFRow row2 = sheet.getRow(1);
+            row2.getCell(1).setCellValue(begin+"至"+end);
+            XSSFRow row4 = sheet.getRow(3);
+            row4.getCell(2).setCellValue(businessData.getTurnover());
+            row4.getCell(4).setCellValue(businessData.getOrderCompletionRate());
+            row4.getCell(6).setCellValue(businessData.getNewUsers());
+            XSSFRow row5 = sheet.getRow(4);
+            row5.getCell(2).setCellValue(businessData.getValidOrderCount());
+            row5.getCell(4).setCellValue(businessData.getUnitPrice());
+            XSSFRow row8 = sheet.getRow(7);
+            for (int i = 0; i < 30; i++) {
+                LocalDate todayDate=begin.plusDays(i);
+                BusinessDataVO todayBusinessData = workspaceService.getBusinessData(LocalDateTime.of(todayDate, LocalTime.MIN),
+                        LocalDateTime.of(todayDate, LocalTime.MAX));
+                XSSFRow todayRow = sheet.getRow(7 + i);
+                todayRow.getCell(1).setCellValue(todayDate.toString());
+                todayRow.getCell(2).setCellValue(todayBusinessData.getTurnover());
+                todayRow.getCell(3).setCellValue(todayBusinessData.getValidOrderCount());
+                todayRow.getCell(4).setCellValue(todayBusinessData.getOrderCompletionRate());
+                todayRow.getCell(5).setCellValue(todayBusinessData.getUnitPrice());
+                todayRow.getCell(6).setCellValue(todayBusinessData.getNewUsers());
+
+
+            }
+            ServletOutputStream out = response.getOutputStream();
+            excel.write(out);
+            out.flush();
+            out.close();
+            excel.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 }

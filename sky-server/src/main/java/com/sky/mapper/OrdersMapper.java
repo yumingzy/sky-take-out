@@ -55,11 +55,10 @@ public interface OrdersMapper {
     Double sumByMap(Map map);
     /**
      * 订单统计接口
-     * @param beginTimeOnOneDay
-     * @param endTimeOnOneDay
+     * @param map
      * @return
      */
-    Integer getOrdersCount(LocalDateTime beginTimeOnOneDay, LocalDateTime endTimeOnOneDay, Integer status);
+    Integer getOrdersCount(Map map);
 
     List<GoodsSalesDTO> getSalesTop10(LocalDateTime beginTimeOnOneDay, LocalDateTime endTimeOnOneDay);
 }
